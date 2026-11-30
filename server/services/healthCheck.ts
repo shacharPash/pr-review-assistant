@@ -5,7 +5,7 @@ const execFileAsync = promisify(execFile);
 
 /** One dependency's diagnosis, surfaced to the UI so the user knows what to do. */
 export interface DependencyStatus {
-  name: 'gh' | 'claude';
+  name: 'gh' | 'claude' | 'codex' | 'gemini';
   installed: boolean;
   authenticated?: boolean;
   /** Short version string when installed (`gh version 2.45.0 (...)`). */
@@ -58,11 +58,11 @@ async function probeGH(): Promise<DependencyStatus> {
   }
 }
 
-async function probeClaude(): Promise<DependencyStatus> {
+async function probeClaude(name: 'claude' | 'codex' | 'gemini' = 'claude'): Promise<DependencyStatus> {
   try {
-    const { stdout } = await execFileAsync('claude', ['--version'], { encoding: 'utf8', timeout: 10_000 });
+    const { stdout } = await execFileAsync(name, ['--version'], { encoding: 'utf8', timeout: 10_000 });
     return {
-      name: 'claude',
+      name,
       installed: true,
       version: stdout.trim(),
       problem: null,
@@ -71,14 +71,14 @@ async function probeClaude(): Promise<DependencyStatus> {
     const e = err as NodeJS.ErrnoException;
     if (e.code === 'ENOENT') {
       return {
-        name: 'claude',
+        name,
         installed: false,
         problem: 'missing',
-        hint: 'Install Claude Code: https://claude.ai/code  →  AI features (Key Points, checklist, plain-English) will be disabled until then.',
+        hint: `Open Connect AI for ${name} installation and sign-in instructions.`,
       };
     }
     return {
-      name: 'claude',
+      name,
       installed: false,
       problem: 'missing',
       hint: `claude failed to run: ${e.message}`,
@@ -98,10 +98,10 @@ export async function checkHealth(force = false): Promise<HealthReport> {
   if (!force && cached && Date.now() - cached.at < CACHE_TTL_MS) {
     return cached.report;
   }
-  const [gh, claude] = await Promise.all([probeGH(), probeClaude()]);
+  const [gh, ...providers] = await Promise.all([probeGH(), probeClaude(), probeClaude('codex'), probeClaude('gemini')]);
   const report: HealthReport = {
-    ok: gh.problem === null && claude.problem === null,
-    dependencies: [gh, claude],
+    ok: gh.problem === null && providers.some((p) => p.installed),
+    dependencies: [gh, ...providers],
   };
   cached = { report, at: Date.now() };
   return report;

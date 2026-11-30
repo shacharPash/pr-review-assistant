@@ -1,10 +1,10 @@
 # Security and supported use
 
-Run one local instance for your own account on a trusted computer. Do not expose it through a proxy, tunnel or container port mapping. The app acts with your `gh` and Claude permissions. Local processes running as you can use those permissions too; a local web boundary is not protection from a compromised operating-system account.
+Run one local instance for your own account on a trusted computer. Do not expose it through a proxy, tunnel or container port mapping. The app acts with your `gh` and selected AI account permissions. Local processes running as you can use those permissions too; a local web boundary is not protection from a compromised operating-system account.
 
 Untrusted PR text and AI output are data. Review suggestions before posting. No AI result establishes that a PR is safe or correct. Code review submissions use your GitHub identity and are externally visible to everyone who can read the destination repository.
 
-Use the production build for routine reviews (`npm start`). Development mode is intended for changing the application. Keep Node, GitHub CLI, Claude CLI and browser updated. Use the locked dependency install (`npm ci`) and review Dependabot updates before merging them. Run `npm audit` when preparing a release; a clean advisory scan is only one check.
+Use the production build for routine reviews (`npm start`). Development mode is intended for changing the application. Keep Node, GitHub CLI, your AI CLI and browser updated. Use the locked dependency install (`npm ci`) and review Dependabot updates before merging them. Run `npm audit` when preparing a release; a clean advisory scan is only one check.
 
 ## Reporting a vulnerability
 

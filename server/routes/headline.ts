@@ -1,6 +1,7 @@
+import { pickAIModel } from '../services/providerSelection.js';
 import { cacheGeneration, isCurrentGeneration } from '../services/cacheLifecycle.js';
 import { Router, type Request, type Response } from 'express';
-import { ClaudeRunner, pickModel } from '../services/claudeRunner.js';
+import { ClaudeRunner } from '../services/claudeRunner.js';
 import { getBundle, getGenerated, setGenerated, generatedIdentity } from '../services/cache.js';
 
 export const headlineRouter = Router();
@@ -48,7 +49,7 @@ headlineRouter.get('/api/headline/stream', (req: Request, res: Response) => {
     }
   };
 
-  const variant = generatedIdentity(bundle, 'headline', pickModel(req.query.mode, 'light'));
+  const variant = generatedIdentity(bundle, 'headline', pickAIModel(req.query));
   const cached = req.query.retry === '1' ? undefined : getGenerated(owner, repo, number, headSha, variant);
   if (cached) {
     send('chunk', cached);
@@ -74,5 +75,5 @@ headlineRouter.get('/api/headline/stream', (req: Request, res: Response) => {
   res.on('close', () => runner.abort());
   // Headline is a light route — one short sentence. Opus adds no quality;
   // Sonnet wins on speed and cost regardless of mode.
-  runner.start(bundle, { systemPrompt: HEADLINE_PROMPT, model: pickModel(req.query.mode, 'light') });
+  runner.start(bundle, { systemPrompt: HEADLINE_PROMPT, model: pickAIModel(req.query) });
 });

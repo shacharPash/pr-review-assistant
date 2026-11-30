@@ -5,7 +5,7 @@ const HEALTH_TIMEOUT_MS = 1500;
 
 chrome.action.onClicked.addListener(async (tab) => {
   if (!(await serverIsUp())) {
-    chrome.tabs.create({ url: chrome.runtime.getURL('help.html') });
+    chrome.tabs.create({ url: chrome.runtime.getURL('help.html') + '?pr=' + encodeURIComponent(tab?.url ?? '') });
     return;
   }
   // On a PR page, deep-link to it; anywhere else, just open the app's landing

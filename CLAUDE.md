@@ -1,3 +1,5 @@
+For installation requests, first read AGENTS.md and follow docs/INSTALL-WITH-AGENT.md. Installation includes the Chrome extension by default.
+
 # Local-First PR Review Assistant
 
 A localhost-only web app that shortens the time to *understand* a PR so the

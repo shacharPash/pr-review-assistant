@@ -66,6 +66,7 @@ export type ClaudeLauncher = (prompt: string, events: ClaudeProcessEvents, model
 /** Injection is for deterministic fake-executable tests, never request input. */
 export function createClaudeLauncher(config: {
   command?: string;
+  prepare?: (model: string | undefined, cwd: string) => { command: string; args: string[]; env: NodeJS.ProcessEnv; prompt?: (text: string) => string };
   env?: NodeJS.ProcessEnv;
   timeoutMs?: number;
   killGraceMs?: number;
@@ -126,9 +127,10 @@ export function createClaudeLauncher(config: {
       started = true;
       try {
         cwd = mkdtempSync(join(tmpdir(), 'pr-review-claude-'));
-        child = spawn(config.command ?? 'claude', claudeArgs(model), {
+        const spec = config.prepare?.(model, cwd);
+        child = spawn(spec?.command ?? config.command ?? 'claude', spec?.args ?? claudeArgs(model), {
           cwd,
-          env: claudeEnv(config.env),
+          env: spec?.env ?? claudeEnv(config.env),
           stdio: ['pipe', 'pipe', 'pipe'],
           windowsHide: true,
           detached: process.platform !== 'win32',
@@ -155,7 +157,7 @@ export function createClaudeLauncher(config: {
           finish(code === 0 ? undefined : 'Claude failed. Check CLI version, authentication and provider configuration.');
           release();
         });
-        child.stdin.end(prompt);
+        child.stdin.end(spec?.prompt ? spec.prompt(prompt) : prompt);
       } catch {
         finish('Could not create an isolated Claude process.');
         release();

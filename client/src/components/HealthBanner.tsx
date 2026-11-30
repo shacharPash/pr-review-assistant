@@ -1,3 +1,4 @@
+import { usePrefs } from '../state/preferences.js';
 import { useEffect } from 'react';
 import { useStore } from '../state/store.js';
 
@@ -10,6 +11,7 @@ import { useStore } from '../state/store.js';
  * verify their fix without restarting the server.
  */
 export function HealthBanner() {
+  const provider = usePrefs((s) => s.provider);
   const health = useStore((s) => s.health);
   const fetchHealth = useStore((s) => s.fetchHealth);
 
@@ -19,10 +21,11 @@ export function HealthBanner() {
     if (health.status === 'idle') void fetchHealth();
   }, [health.status, fetchHealth]);
 
-  if (health.status !== 'ready' || health.ok) return null;
+  if (health.status !== 'ready') return null;
 
-  const problems = health.dependencies.filter((d) => d.problem);
+  const problems = health.dependencies.filter((d) => d.problem && (d.name === 'gh' || d.name === provider));
 
+  if (!problems.length) return null;
   return (
     <div className="health-banner">
       <div className="hb-head">

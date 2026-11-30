@@ -1,6 +1,7 @@
+import { pickAIModel } from '../services/providerSelection.js';
 import { cacheGeneration, isCurrentGeneration } from '../services/cacheLifecycle.js';
 import { Router, type Request, type Response } from 'express';
-import { ClaudeRunner, pickModel } from '../services/claudeRunner.js';
+import { ClaudeRunner } from '../services/claudeRunner.js';
 import { getBundle, getGenerated, setGenerated, generatedIdentity } from '../services/cache.js';
 import { buildChecklistAcPrompt, findPersona } from '../../shared/personas.js';
 import { checklistSource } from '../../shared/jira.js';
@@ -50,7 +51,7 @@ explainRouter.get('/api/explain/stream', (req: Request, res: Response) => {
     }
   };
 
-  const variant = generatedIdentity(bundle, `explain:${personaId}`, pickModel(req.query.mode, 'light'));
+  const variant = generatedIdentity(bundle, `explain:${personaId}`, pickAIModel(req.query));
   const cached = req.query.retry === '1' ? undefined : getGenerated(owner, repo, number, headSha, variant);
   if (cached) {
     send('chunk', cached);
@@ -91,5 +92,5 @@ explainRouter.get('/api/explain/stream', (req: Request, res: Response) => {
 
   // Light route: the personas (plain-english, checklist) are short
   // reformulations of the diff. Opus adds no quality here.
-  runner.start(bundle, { systemPrompt, model: pickModel(req.query.mode, 'light') });
+  runner.start(bundle, { systemPrompt, model: pickAIModel(req.query) });
 });

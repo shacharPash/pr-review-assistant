@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "setup": "bash bin/setup.sh",
+    "setup": "node bin/setup.mjs",
     "install-agent": "bash bin/install-agent.sh",
     "uninstall-agent": "bash bin/uninstall-agent.sh",
     "dev": "tsx watch --env-file-if-exists=.env --ignore '**/vite.config.ts.timestamp-*' --ignore '**/dist/**' --ignore '**/client/**' server/index.ts",
@@ -16,7 +16,8 @@
     "autostart-off": "bash bin/autostart.sh off",
     "preview": "NODE_ENV=production node --env-file-if-exists=.env dist/server/index.js",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "extension:prepare": "node bin/prepare-extension.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",

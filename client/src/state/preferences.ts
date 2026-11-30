@@ -1,3 +1,4 @@
+import type { AIProvider, AIPreset } from '../../../shared/aiProvider.js';
 import { create } from 'zustand';
 
 export type Theme = 'github' | 'intellij' | 'vscode';
@@ -14,6 +15,10 @@ export type ViewMode = 'split' | 'unified';
 export type ModelPreference = 'opus' | 'sonnet' | 'haiku';
 
 interface Preferences {
+  provider: AIProvider;
+  aiPreset: AIPreset;
+  setProvider: (provider: AIProvider) => void;
+  setAIPreset: (preset: AIPreset) => void;
   theme: Theme;
   viewMode: ViewMode;
   /** Each left-rail section can be collapsed to a slim header so the reviewer
@@ -69,6 +74,10 @@ function readLS<T extends string>(key: string, fallback: T, allowed: readonly T[
 }
 
 export const usePrefs = create<Preferences>((set, get) => ({
+  provider: readLS<AIProvider>('pra.provider', 'claude', ['claude', 'codex', 'gemini']),
+  aiPreset: readLS<AIPreset>('pra.aiPreset', readLS<ModelPreference>(MODEL_PREF_KEY, 'sonnet', ['haiku', 'sonnet', 'opus']) === 'opus' ? 'smart' : readLS<ModelPreference>(MODEL_PREF_KEY, 'sonnet', ['haiku', 'sonnet', 'opus']) === 'haiku' ? 'fast' : 'balanced', ['fast', 'balanced', 'smart']),
+  setProvider(provider) { set({ provider }); typeof window !== 'undefined' && window.localStorage.setItem('pra.provider', provider); },
+  setAIPreset(aiPreset) { set({ aiPreset }); typeof window !== 'undefined' && window.localStorage.setItem('pra.aiPreset', aiPreset); },
   theme: readLS<Theme>(THEME_KEY, 'github', ['github', 'intellij', 'vscode'] as const),
   viewMode: readLS<ViewMode>(MODE_KEY, 'split', ['split', 'unified'] as const),
   tldrCollapsed: typeof window !== 'undefined'
@@ -186,3 +195,5 @@ export function monacoThemeFor(theme: Theme): string {
     default: return 'github-dark-custom';
   }
 }
+
+export function aiSelection() { const { provider, aiPreset } = usePrefs.getState(); return { provider, preset: aiPreset }; }

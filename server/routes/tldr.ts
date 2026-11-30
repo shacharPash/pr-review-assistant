@@ -1,6 +1,7 @@
+import { pickAIModel } from '../services/providerSelection.js';
 import { cacheGeneration, isCurrentGeneration } from '../services/cacheLifecycle.js';
 import { Router, type Request, type Response } from 'express';
-import { ClaudeRunner, pickModel } from '../services/claudeRunner.js';
+import { ClaudeRunner } from '../services/claudeRunner.js';
 import { getBundle, getGenerated, setGenerated, generatedIdentity } from '../services/cache.js';
 
 export const tldrRouter = Router();
@@ -43,7 +44,7 @@ tldrRouter.get('/api/tldr/stream', (req: Request, res: Response) => {
   };
 
   // If we already have a complete TL;DR cached, replay it as a single chunk.
-  const variant = generatedIdentity(bundle, 'tldr', pickModel(req.query.mode, 'heavy'));
+  const variant = generatedIdentity(bundle, 'tldr', pickAIModel(req.query));
   const cached = req.query.retry === '1' ? undefined : getGenerated(owner, repo, number, headSha, variant);
   if (cached) {
     send('chunk', cached);
@@ -71,5 +72,5 @@ tldrRouter.get('/api/tldr/stream', (req: Request, res: Response) => {
   });
 
   // TL;DR is a heavy route: Opus when Smart, Sonnet when Fast.
-  runner.start(bundle, { model: pickModel(req.query.mode, 'heavy') });
+  runner.start(bundle, { model: pickAIModel(req.query) });
 });

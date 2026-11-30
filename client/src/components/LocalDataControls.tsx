@@ -34,12 +34,14 @@ export function LocalDataControls() {
   }
 
   return <>
-    <button type="button" className="link-btn" onClick={() => dialog.current?.showModal()}>
-      Local data &amp; AI{aiEnabled ? '' : ' (AI off)'}
+    <button type="button" className="header-action local-data-trigger" onClick={() => dialog.current?.showModal()}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z" /><path d="m8 12 3 3 5-6" /></svg>
+      <span>Local data &amp; AI</span>
+      <span className={`ai-state ${aiEnabled ? 'enabled' : ''}`}>{aiEnabled ? 'On' : 'Off'}</span>
     </button>
     <dialog ref={dialog} aria-labelledby="local-data-title" className="local-data-dialog">
       <h2 id="local-data-title">Local data &amp; AI</h2>
-      <p>AI sends PR code, descriptions, commit messages, repository conventions, Ask questions and conversation history, the selected file context and optional Jira context through your local Claude account and configured provider. Provider retention and organization policies still apply.</p>
+      <p>AI sends PR code, descriptions, commit messages, repository conventions, Ask questions and conversation history, the selected file context and optional Jira context through the AI provider selected in the header and its local CLI account. Provider retention and organization policies still apply.</p>
       <p>Enable it only for repositories you are allowed to share with that provider. The diff and manual review work with AI off.</p>
       <label><input type="checkbox" checked={aiEnabled} onChange={(event) => {
         try {

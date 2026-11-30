@@ -1,4 +1,5 @@
-import { launchClaude, type ClaudeLauncher } from './claudePolicy.js';
+import { launchAI } from './providerLauncher.js';
+import { type ClaudeLauncher } from './claudePolicy.js';
 import type { PRBundle } from '../../shared/types.js';
 import type { ChatMessage, ChatFocus } from '../../shared/aiChat.js';
 import { isTestFile } from './readingOrder.js';
@@ -70,7 +71,7 @@ export class ClaudeRunner {
   private resultFailed = false;
   private lastUsage: TokenUsage | null = null;
 
-  constructor(private readonly events: RunnerEvents, private readonly launcher: ClaudeLauncher = launchClaude) {}
+  constructor(private readonly events: RunnerEvents, private readonly launcher: ClaudeLauncher = launchAI) {}
 
   start(bundle: PRBundle, opts: RunOptions = {}): void {
     this.startPrompt(opts.systemPrompt ? buildCustomPrompt(bundle, opts.systemPrompt) : buildPrompt(bundle), opts);
