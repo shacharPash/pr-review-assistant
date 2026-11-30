@@ -59,7 +59,7 @@ it('exposes Re-run for a completed nonempty review and uses cache bypass with th
     close() {}
   }
   vi.stubGlobal('EventSource', Source);
-  usePrefs.getState().setModelPreference('opus');
+  usePrefs.getState().setAIPreset('smart');
   useStore.setState({ aiReview: { status: 'done', text: JSON.stringify({ verdict: 'comment', summary: 'Finding',
     comments: [{ file: 'missing.ts', line: 1, body: 'Investigate this' }] }) } });
   let tree: React.ReactNode;
@@ -77,6 +77,6 @@ it('exposes Re-run for a completed nonempty review and uses cache bypass with th
   const button = findButton(tree);
   expect(button).toBeDefined(); button!.props.onClick();
   const url = new URL(Source.urls.at(-1)!, 'http://localhost');
-  expect(url.searchParams.get('refresh')).toBe('1'); expect(url.searchParams.get('mode')).toBe('opus');
-  usePrefs.getState().setModelPreference('sonnet');
+  expect(url.searchParams.get('refresh')).toBe('1'); expect(url.searchParams.get('preset')).toBe('smart');
+  usePrefs.getState().setAIPreset('balanced');
 });

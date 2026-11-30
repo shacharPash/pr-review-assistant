@@ -1,8 +1,9 @@
+import { pickAIModel } from '../services/providerSelection.js';
 import { cacheGeneration, isCurrentGeneration } from '../services/cacheLifecycle.js';
 import { createHash } from 'node:crypto';
 import { parseAIReview } from '../../shared/aiReview.js';
 import { Router, type Request, type Response } from 'express';
-import { ClaudeRunner, buildAiReviewPrompt, pickModel } from '../services/claudeRunner.js';
+import { ClaudeRunner, buildAiReviewPrompt } from '../services/claudeRunner.js';
 import {
   getBundle,
   getAiReview,
@@ -62,7 +63,7 @@ aiReviewRouter.get('/api/ai-review/stream', async (req: Request, res: Response) 
   if (closed) return; // client bailed while we were fetching guidelines
 
   const prompt = buildAiReviewPrompt(bundle, guidelines);
-  const model = pickModel(req.query.mode);
+  const model = pickAIModel(req.query);
   const identity = createHash('sha256').update(`review-v2:${model}:${prompt}`).digest('hex');
   const cached = req.query.refresh === '1' ? undefined : getAiReview(owner, repo, number, headSha, identity);
   if (cached && parseAIReview(cached)) {

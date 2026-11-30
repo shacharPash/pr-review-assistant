@@ -1,6 +1,7 @@
+import { pickAIModel } from '../services/providerSelection.js';
 import { cacheGeneration, isCurrentGeneration } from '../services/cacheLifecycle.js';
 import { Router, type Request, type Response } from 'express';
-import { ClaudeRunner, pickModel } from '../services/claudeRunner.js';
+import { ClaudeRunner } from '../services/claudeRunner.js';
 import { getBundle, getGenerated, setGenerated, generatedIdentity } from '../services/cache.js';
 
 export const complexityRouter = Router();
@@ -65,7 +66,7 @@ complexityRouter.get('/api/complexity/stream', (req: Request, res: Response) => 
     }
   };
 
-  const variant = generatedIdentity(bundle, 'complexity', pickModel(req.query.mode, 'light'));
+  const variant = generatedIdentity(bundle, 'complexity', pickAIModel(req.query));
   const cached = req.query.retry === '1' ? undefined : getGenerated(owner, repo, number, headSha, variant);
   if (cached !== undefined) {
     send('chunk', cached);
@@ -95,5 +96,5 @@ complexityRouter.get('/api/complexity/stream', (req: Request, res: Response) => 
 
   res.on('close', () => runner.abort());
   // Light route: one-word classification.
-  runner.start(bundle, { systemPrompt: COMPLEXITY_PROMPT, model: pickModel(req.query.mode, 'light') });
+  runner.start(bundle, { systemPrompt: COMPLEXITY_PROMPT, model: pickAIModel(req.query) });
 });

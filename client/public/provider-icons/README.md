@@ -1,0 +1,1 @@
+Provider marks from Simple Icons v13 (CC0): https://github.com/simple-icons/simple-icons/tree/13.0.0/icons . Brand marks remain trademarks of their respective owners. These assets are bundled locally; no remote image requests are made.

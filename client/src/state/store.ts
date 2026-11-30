@@ -1,3 +1,4 @@
+import { aiSelection } from './preferences.js';
 import { isAIEnabled } from './privacy.js';
 import { requestGuard, sessionFetch, sessionStream, invalidateSession, invalidateComparison } from './session.js';
 import { create } from 'zustand';
@@ -134,7 +135,7 @@ interface State {
     status: 'idle' | 'loading' | 'ready';
     ok: boolean;
     dependencies: Array<{
-      name: 'gh' | 'claude';
+      name: 'gh' | 'claude' | 'codex' | 'gemini';
       installed: boolean;
       authenticated?: boolean;
       version?: string;
@@ -245,7 +246,7 @@ type StoreSetter = (
  * mid-flight stream keeps its mode even if the picker changes.
  */
 function modeParam(): string {
-  return `&mode=${usePrefs.getState().modelPreference}&aiConsent=1`;
+  return '&' + new URLSearchParams(aiSelection()).toString() + '&aiConsent=1';
 }
 
 function attachUsageListener(es: EventSource, set: StoreSetter): void {
@@ -974,7 +975,7 @@ export const useStore = create<State>((set, get) => ({
           headSha: bundle.meta.headSha,
           messages: history,
           focus: focusPath ? { path: focusPath } : undefined,
-          mode: usePrefs.getState().modelPreference,
+          ...aiSelection(),
         }),
       });
       if (!res.ok || !res.body) {

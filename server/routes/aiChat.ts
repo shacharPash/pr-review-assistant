@@ -1,6 +1,7 @@
+import { pickAIModel } from '../services/providerSelection.js';
 import { cacheGeneration, isCurrentGeneration } from '../services/cacheLifecycle.js';
 import { Router, type Request, type Response } from 'express';
-import { ClaudeRunner, buildAiChatPrompt, pickModel } from '../services/claudeRunner.js';
+import { ClaudeRunner, buildAiChatPrompt } from '../services/claudeRunner.js';
 import { getBundle } from '../services/cache.js';
 import type { AiChatRequest, ChatMessage } from '../../shared/aiChat.js';
 
@@ -92,5 +93,5 @@ aiChatRouter.post('/api/ai-chat/stream', async (req: Request, res: Response) => 
   // with no output). `res` stays open until we end it or the client leaves.
   res.on('close', () => runner.abort());
 
-  runner.startPrompt(prompt, { model: pickModel(body.mode) });
+  runner.startPrompt(prompt, { model: pickAIModel(body) });
 });

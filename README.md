@@ -4,7 +4,7 @@ A local, single-user GitHub PR review app. Read the code in a Monaco diff, choos
 
 ## Start locally
 
-Use Node **22.12+ or 24**, a current browser, and the [GitHub CLI](https://cli.github.com/) authenticated with `gh auth login`. AI additionally needs a Claude Code CLI that supports `--safe-mode` and `CLAUDE_CODE_DISABLE_ATTACHMENTS` (tested with **2.1.272**), authenticated for a provider you are allowed to use.
+Use Node **22.12+, 24 or 26+**, a current browser, and the [GitHub CLI](https://cli.github.com/) authenticated with `gh auth login`. The Claude option needs a Claude Code CLI that supports `--safe-mode` and `CLAUDE_CODE_DISABLE_ATTACHMENTS` (tested with **2.1.272**), authenticated for a provider you are allowed to use.
 
 ```bash
 git clone https://github.com/shacharPash/pr-review-assistant.git
@@ -12,9 +12,30 @@ cd pr-review-assistant
 npm start
 ```
 
-Open `http://localhost:5173` and enter a GitHub.com PR URL or `owner/repo#123`. Setup uses the lockfile and starts the production build. Missing Claude does not prevent manual code review. Core commands work on supported Node platforms; the launcher, login and background-agent helpers are macOS-only.
+Open `http://localhost:5173` and enter a GitHub.com PR URL or `owner/repo#123`. Setup uses the lockfile and starts the production build. Missing Claude does not prevent manual code review. The beta is verified on macOS. Windows and Linux installation are not yet verified; the launcher, login and background-agent helpers are macOS-only.
 
-**AI starts off.** Open **Local data & AI** to read what will be sent and enable it for this browser. The app sends prompts through your local Claude configuration, which may route to Anthropic, Bedrock, Vertex, Foundry or a custom provider. Your provider's terms and organization policy still apply.
+**AI starts off.** Open **Local data & AI** to read what will be sent and enable it for this browser. The app sends prompts through the selected local Claude, Codex or Gemini CLI. Claude preserves configured provider routing. Codex ignores user configuration for isolation while retaining CLI authentication; custom Codex profiles are not supported. Your provider's terms and organization policy still apply.
+
+## Install with an agent (includes Chrome)
+
+Give your agent this repository URL and say **"Install this."** The root
+[AGENTS.md](AGENTS.md) routes installation requests to the full checklist,
+including the Chrome extension by default. Agents that read CLAUDE.md receive
+the same entry point. Sign-in and Chrome confirmation may still need you.
+
+`npm start` prepares `dist/chrome-extension` and prints its absolute path. Open
+`chrome://extensions`, enable Developer mode, choose **Load unpacked** and select
+that directory. Pin the extension. The local app must remain running on port 5173.
+If it is stopped, the extension offers startup instructions and a retry button
+that preserves your PR URL. No Chrome Web Store listing is published yet.
+
+## AI provider and mode
+
+Choose Claude, Codex or Gemini, then Fast, Balanced or Smart. The exact model is
+shown below the selector. Connect AI provides copyable install and sign-in
+commands. Installation checks do not verify authentication, model access or quota.
+AI remains opt-in. Changing provider sends subsequent requests to that provider,
+including existing conversation history for Ask. Previous answers remain visible.
 
 ## What works
 

@@ -152,7 +152,7 @@ export function LandingHero() {
         </ul>
 
         <div className="landing-foot reveal" style={{ animationDelay: '660ms' }}>
-          Runs locally. Uses your <code>gh</code> CLI auth and <code>claude</code> CLI. No API keys required.
+          Runs locally. Uses your <code>gh</code> CLI auth and your selected AI CLI. No API keys required.
         </div>
       </div>
     </div>

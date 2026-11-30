@@ -1,25 +1,39 @@
-import { usePrefs, type ModelPreference } from '../state/preferences.js';
+import { ProviderPicker } from './ProviderPicker.js';
 import { LocalDataControls } from './LocalDataControls.js';
+import { AIMark } from './AIMark.js';
+import { AI_PRESETS, type AIPreset } from '../../../shared/aiProvider.js';
+import { useState } from 'react';
+import { AIConnectionDialog } from './AIConnectionDialog.js';
+import { usePrefs } from '../state/preferences.js';
 import { TokenBadge } from './TokenBadge.js';
 
 export function HeaderControls() {
-  const modelPreference = usePrefs((s) => s.modelPreference);
-  const setModelPreference = usePrefs((s) => s.setModelPreference);
+  const provider = usePrefs((s) => s.provider);
+  const setProvider = usePrefs((s) => s.setProvider);
+
+  const [connectionOpen, setConnectionOpen] = useState(false);
+  const preset = usePrefs((s) => s.aiPreset);
+  const setPreset = usePrefs((s) => s.setAIPreset);
 
   return (
     <div className="controls">
       <LocalDataControls />
       <TokenBadge />
-      <SegmentedControl<ModelPreference>
-        label="AI model"
-        value={modelPreference}
-        onChange={setModelPreference}
-        options={[
-          { value: 'haiku', label: 'Haiku', title: 'Fastest and cheapest: great for quick questions and routine PRs' },
-          { value: 'sonnet', label: 'Sonnet', title: 'Balanced default: strong quality, much snappier than Opus' },
-          { value: 'opus', label: 'Opus', title: 'Strongest reasoning: slowest and priciest, best for gnarly PRs' },
-        ]}
-      />
+      <ProviderPicker value={provider} onChange={setProvider} />
+      <div className="ai-preset-picker">
+        <SegmentedControl<AIPreset>
+          label="AI mode" value={preset} onChange={setPreset}
+          options={[
+            { value: 'fast', label: 'Fast', title: `Quick questions: ${AI_PRESETS[provider].fast.label}` },
+            { value: 'balanced', label: 'Balanced', title: `Everyday reviews: ${AI_PRESETS[provider].balanced.label}` },
+            { value: 'smart', label: 'Smart', title: `Complex reviews: ${AI_PRESETS[provider].smart.label}` },
+          ]}
+        />
+        <span className="ai-preset-model" title={AI_PRESETS[provider][preset].model}>{AI_PRESETS[provider][preset].label}</span>
+      </div>
+      <button type="button" className="header-action ai-connection-trigger" onClick={() => setConnectionOpen(true)}><AIMark size={17} /> Connect AI</button>
+      {connectionOpen && <AIConnectionDialog key={provider} provider={provider} onClose={() => setConnectionOpen(false)} />}
+
     </div>
   );
 }
@@ -39,6 +53,7 @@ function SegmentedControl<T extends string>({ label, value, onChange, options }:
           key={opt.value}
           type="button"
           className={`seg ${value === opt.value ? 'active' : ''}`}
+          aria-pressed={value === opt.value}
           onClick={() => onChange(opt.value)}
           title={opt.title}
         >

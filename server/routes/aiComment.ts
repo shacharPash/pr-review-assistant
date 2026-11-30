@@ -1,3 +1,4 @@
+import { pickAIModel } from '../services/providerSelection.js';
 import { Router, type Request, type Response } from 'express';
 import { ClaudeRunner, UNTRUSTED_CONTEXT_RULE } from '../services/claudeRunner.js';
 import type { TokenUsage } from '../../shared/usage.js';
@@ -31,7 +32,7 @@ aiCommentRouter.post('/api/ai-comment', async (req: Request, res: Response) => {
   const disconnect = () => controller.abort();
   res.once('close', disconnect);
   try {
-    const { text, usage } = await runClaude(prompt, controller.signal);
+    const { text, usage } = await runClaude(prompt, controller.signal, pickAIModel(req.body));
     if (!res.destroyed) res.json({ text, usage });
   } catch (err) {
     if (!res.destroyed && !controller.signal.aborted) {
@@ -102,7 +103,7 @@ interface ClaudeResult {
   usage: TokenUsage | null;
 }
 
-export function runClaude(prompt: string, signal?: AbortSignal): Promise<ClaudeResult> {
+export function runClaude(prompt: string, signal?: AbortSignal, model = 'sonnet'): Promise<ClaudeResult> {
   return new Promise((resolve, reject) => {
     let usage: TokenUsage | null = null;
     const cleanup = () => signal?.removeEventListener('abort', abort);
@@ -115,6 +116,6 @@ export function runClaude(prompt: string, signal?: AbortSignal): Promise<ClaudeR
     const abort = () => { runner.abort(); cleanup(); reject(new Error('AI request cancelled.')); };
     if (signal?.aborted) { abort(); return; }
     signal?.addEventListener('abort', abort, { once: true });
-    runner.startPrompt(prompt, { model: 'sonnet' });
+    runner.startPrompt(prompt, { model });
   });
 }

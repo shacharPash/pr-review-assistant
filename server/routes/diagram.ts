@@ -1,6 +1,7 @@
+import { pickAIModel } from '../services/providerSelection.js';
 import { cacheGeneration, isCurrentGeneration } from '../services/cacheLifecycle.js';
 import { Router, type Request, type Response } from 'express';
-import { ClaudeRunner, pickModel } from '../services/claudeRunner.js';
+import { ClaudeRunner } from '../services/claudeRunner.js';
 import { getBundle, getGenerated, setGenerated, generatedIdentity } from '../services/cache.js';
 
 export const diagramRouter = Router();
@@ -69,7 +70,7 @@ diagramRouter.get('/api/diagram/stream', (req: Request, res: Response) => {
     }
   };
 
-  const variant = generatedIdentity(bundle, 'diagram', pickModel(req.query.mode, 'heavy'));
+  const variant = generatedIdentity(bundle, 'diagram', pickAIModel(req.query));
   const cached = req.query.retry === '1' ? undefined : getGenerated(owner, repo, number, headSha, variant);
   if (cached !== undefined) {
     send('chunk', cached);
@@ -93,5 +94,5 @@ diagramRouter.get('/api/diagram/stream', (req: Request, res: Response) => {
   });
 
   res.on('close', () => runner.abort());
-  runner.start(bundle, { systemPrompt: DIAGRAM_PROMPT, model: pickModel(req.query.mode, 'heavy') });
+  runner.start(bundle, { systemPrompt: DIAGRAM_PROMPT, model: pickAIModel(req.query) });
 });

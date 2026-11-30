@@ -36,6 +36,8 @@ export interface AiChatRequest {
   focus?: ChatFocus;
   /** 'fast' | 'smart' , mirrors the app's model picker (see claudeRunner). */
   mode?: string;
+  provider?: string;
+  preset?: string;
 }
 
 /** One NDJSON line on the /api/ai-chat/stream response body. */

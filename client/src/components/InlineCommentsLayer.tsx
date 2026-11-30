@@ -1,3 +1,4 @@
+import { aiSelection } from '../state/preferences.js';
 import { isAIEnabled } from '../state/privacy.js';
 import { requestGuard, sessionFetch } from '../state/session.js';
 import { useEffect, useRef, useState } from 'react';
@@ -403,7 +404,7 @@ function ComposerCore({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode, filePath, startLine: start, endLine: end, originalCode: original, draft,
+          ...aiSelection(), mode, filePath, startLine: start, endLine: end, originalCode: original, draft,
         }),
       });
       if (!current()) return;

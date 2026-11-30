@@ -1,3 +1,4 @@
+import { pickAIModel } from './services/providerSelection.js';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'node:path';
@@ -49,6 +50,10 @@ async function main() {
   app.use(localRequestBoundary);
   app.use(express.json({ limit: '2mb' }));
   app.use(requireAIConsent);
+  app.use('/api', (req, res, next) => {
+    try { pickAIModel(req.method === 'POST' ? req.body ?? {} : req.query); next(); }
+    catch { res.status(400).json({ error: 'Invalid AI provider or preset.' }); }
+  });
   app.use(privacyRouter);
   app.use(prRouter);
   app.use(tldrRouter);
@@ -114,9 +119,16 @@ async function main() {
     } catch {
       /* health probe is best-effort */
     }
-    if (isDev && process.env.NO_OPEN !== '1') {
+    if (process.env.NO_OPEN !== '1') {
       open(url).catch(() => {});
     }
+  }).on('error', (error: NodeJS.ErrnoException) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`Port ${PORT} is already in use. If PR Review Assistant is running, open http://localhost:${PORT}. To use this checkout, stop the previous app in its terminal, then run npm start again. No existing process was stopped.`);
+    } else {
+      console.error(`Could not start the local app: ${error.message}`);
+    }
+    process.exit(1);
   });
 }
 
