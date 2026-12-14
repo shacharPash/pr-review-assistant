@@ -107,7 +107,20 @@ button { font: inherit; }
   gap: 8px;
   margin-bottom: 4px;
 }
-.hb-icon { font-size: 14px; color: #f85149; }
+.health-banner-neutral {
+  background: var(--bg-elev);
+  border-bottom-color: var(--border);
+}
+.hb-note { margin: 0; }
+.hb-command {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hb-command .hb-recheck { margin-left: 0; }
+.hb-recheck:disabled { opacity: 0.6; cursor: wait; }
 .hb-title { font-weight: 600; }
 .hb-recheck {
   margin-left: auto;

@@ -4,7 +4,7 @@ A local, single-user GitHub PR review app. Read the code in a Monaco diff, choos
 
 ## Start locally
 
-Use Node **22.12+, 24 or 26+**, a current browser, and the [GitHub CLI](https://cli.github.com/) authenticated with `gh auth login`. The Claude option needs a Claude Code CLI that supports `--safe-mode` and `CLAUDE_CODE_DISABLE_ATTACHMENTS` (tested with **2.1.272**), authenticated for a provider you are allowed to use.
+Use Node **22.12+, 24 or 26+**, a current browser, and the [GitHub CLI](https://cli.github.com/) authenticated with `gh auth login --hostname github.com`. The Claude option needs a Claude Code CLI that supports `--safe-mode` and `CLAUDE_CODE_DISABLE_ATTACHMENTS` (tested with **2.1.272**), authenticated for a provider you are allowed to use.
 
 ```bash
 git clone https://github.com/shacharPash/pr-review-assistant.git
@@ -12,7 +12,9 @@ cd pr-review-assistant
 npm start
 ```
 
-Open `http://localhost:5173` and enter a GitHub.com PR URL or `owner/repo#123`. Setup uses the lockfile and starts the production build. Missing Claude does not prevent manual code review. The beta is verified on macOS. Windows and Linux installation are not yet verified; the launcher, login and background-agent helpers are macOS-only.
+Run `npm start` in macOS Terminal or Windows PowerShell or Command Prompt. Setup installs dependencies from the lockfile, prepares the Chrome extension, builds the app, and opens your browser. If PowerShell blocks `npm.ps1`, use `npm.cmd start`.
+
+Keep the terminal open, then paste a GitHub.com PR URL or try the sample. If the browser does not open, visit `http://localhost:5173`. To stop, press Ctrl+C. Use `npm start` again next time. AI, Jira and Chrome are optional for manual review. See the [first-run guide](docs/getting-started.md) for troubleshooting and ZIP installation. The launcher, login and background-agent helpers remain macOS-only.
 
 **AI starts off.** Open **Local data & AI** to read what will be sent and enable it for this browser. The app sends prompts through the selected local Claude, Codex or Gemini CLI. Claude preserves configured provider routing. Codex ignores user configuration for isolation while retaining CLI authentication; custom Codex profiles are not supported. Your provider's terms and organization policy still apply.
 

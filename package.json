@@ -10,13 +10,13 @@
     "dev": "tsx watch --env-file-if-exists=.env --ignore '**/vite.config.ts.timestamp-*' --ignore '**/dist/**' --ignore '**/client/**' server/index.ts",
     "start": "npm run setup && npm run serve",
     "build": "tsc -b && node bin/third-party-notices.mjs && vite build",
-    "serve": "npm run build && NODE_ENV=production node --env-file-if-exists=.env dist/server/index.js",
+    "serve": "npm run build && npm run preview",
     "make-launcher": "bash bin/make-launcher.sh",
     "autostart-on": "bash bin/autostart.sh on",
     "autostart-off": "bash bin/autostart.sh off",
-    "preview": "NODE_ENV=production node --env-file-if-exists=.env dist/server/index.js",
+    "preview": "node --env-file-if-exists=.env --import ./bin/production.mjs dist/server/index.js",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run",
+    "test": "node --test bin/setup.test.mjs && vitest run",
     "extension:prepare": "node bin/prepare-extension.mjs"
   },
   "dependencies": {
