@@ -48,8 +48,8 @@ export function LandingHero() {
             </h1>
 
             <p className="landing-sub reveal" style={{ animationDelay: '140ms' }}>
-              Paste a GitHub PR URL. The TL;DR streams while you wait: risk and
-              blast radius first, code second. Noise stays hidden.
+              Paste a GitHub PR URL to read the diff and draft your review.
+              You can add AI explanations when you are ready.
             </p>
 
             <form className="landing-form reveal" style={{ animationDelay: '210ms' }} onSubmit={onSubmit}>

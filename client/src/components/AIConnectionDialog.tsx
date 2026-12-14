@@ -37,6 +37,11 @@ export function AIConnectionDialog({ provider, onClose }: { provider: AIProvider
     return () => { element.close(); previous?.focus(); };
   }, [fetchHealth]);
 
+  const checking = health.status === 'idle' || health.status === 'loading';
+  const installationStatus = checking ? 'Checking installation…'
+    : health.status === 'error' ? 'Could not check installation'
+    : dependency?.installed ? `${setup.name} CLI detected` : `${setup.name} CLI not detected`;
+
   return createPortal(<dialog ref={dialog} className="ai-setup-dialog" aria-labelledby="ai-setup-title" aria-describedby="ai-setup-description" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="ai-setup-content">
       <header className="ai-setup-header">
@@ -44,7 +49,7 @@ export function AIConnectionDialog({ provider, onClose }: { provider: AIProvider
         <button type="button" onClick={onClose} aria-label="Close connection setup" autoFocus>✕</button>
       </header>
       <p id="ai-setup-description">Open a terminal on this computer. Copy and run each command below, one at a time.</p>
-      <div className="ai-setup-status" role="status">{health.status !== 'ready' ? 'Checking installation…' : dependency?.installed ? `${setup.name} CLI detected` : `${setup.name} CLI not detected`}</div>
+      <div className="ai-setup-status" role="status">{installationStatus}</div>
       <ol className="ai-setup-steps">
         <li><h3>Install {setup.name}</h3><p>Skip this step if it is already installed. Requires Node.js and npm.</p><Command command={setup.install} label={`Install ${setup.name} command`} /></li>
         <li><h3>Sign in to your account</h3><p>Run this command and follow the sign-in prompts. Complete any browser login it opens.</p><Command command={setup.login} label={`Sign in to ${setup.name} command`} /></li>

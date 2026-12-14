@@ -9,6 +9,7 @@ import type { PRComments } from '@shared/reviewComments';
 import { parseAIReview, resolveAIReviewComment, type AIReviewComment } from '@shared/aiReview';
 import type { ChatMessage, AiChatEvent } from '@shared/aiChat';
 import type { CheckRun } from '@shared/checks';
+import type { HealthReport } from '@shared/health';
 import { EMPTY_USAGE, addUsage, type TokenUsage } from '@shared/usage';
 import { usePrefs } from './preferences.js';
 
@@ -130,19 +131,7 @@ interface State {
   tokenUsage: TokenUsage;
   /** Add a usage delta — for one-shot endpoints that can't use the SSE listener. */
   recordUsage: (u: TokenUsage) => void;
-  /** Status of the external CLIs (gh, claude); used by the setup banner. */
-  health: {
-    status: 'idle' | 'loading' | 'ready';
-    ok: boolean;
-    dependencies: Array<{
-      name: 'gh' | 'claude' | 'codex' | 'gemini';
-      installed: boolean;
-      authenticated?: boolean;
-      version?: string;
-      problem: 'missing' | 'unauthenticated' | null;
-      hint?: string;
-    }>;
-  };
+  health: HealthReport & { status: 'idle' | 'loading' | 'ready' | 'error' };
   loadPR: (ref: string) => Promise<void>;
   fetchHealth: (force?: boolean) => Promise<void>;
   selectScope: (scope: SelectedScope) => Promise<void>;
@@ -679,15 +668,18 @@ export const useStore = create<State>((set, get) => ({
   },
 
   async fetchHealth(force = false) {
+    if (get().health.status === 'loading') return;
     set({ health: { ...get().health, status: 'loading' } });
     try {
       const res = await fetch(`/api/health${force ? '?force=1' : ''}`);
-      const data = (await res.json()) as { ok: boolean; dependencies: State['health']['dependencies'] };
+      if (!res.ok) throw new Error('Health check failed');
+      const data = (await res.json()) as HealthReport;
+      if (!Array.isArray(data.dependencies) || !data.dependencies.some((dep) => dep.name === 'gh')) {
+        throw new Error('Incomplete health check');
+      }
       set({ health: { status: 'ready', ok: data.ok, dependencies: data.dependencies } });
-    } catch (err) {
-      // Don't block the app on a health-check failure; just leave the banner
-      // hidden so the user can keep using whatever works.
-      set({ health: { status: 'ready', ok: true, dependencies: [] } });
+    } catch {
+      set({ health: { status: 'error', ok: false, dependencies: [] } });
     }
   },
 

@@ -1,59 +1,37 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import type { DependencyStatus, HealthReport } from '../../shared/health.js';
 
 const execFileAsync = promisify(execFile);
 
-/** One dependency's diagnosis, surfaced to the UI so the user knows what to do. */
-export interface DependencyStatus {
-  name: 'gh' | 'claude' | 'codex' | 'gemini';
-  installed: boolean;
-  authenticated?: boolean;
-  /** Short version string when installed (`gh version 2.45.0 (...)`). */
-  version?: string;
-  /** Human-readable problem ("install", "auth", or null when OK). */
-  problem: 'missing' | 'unauthenticated' | null;
-  /** One-line fix the user can paste / follow. */
-  hint?: string;
-}
-
-export interface HealthReport {
-  ok: boolean;
-  dependencies: DependencyStatus[];
-}
+const probeOptions = { encoding: 'utf8' as const, timeout: 10_000, maxBuffer: 64 * 1024, windowsHide: true };
 
 async function probeGH(): Promise<DependencyStatus> {
+  let version: string | undefined;
   try {
-    const { stdout } = await execFileAsync('gh', ['--version'], { encoding: 'utf8', timeout: 10_000 });
-    const version = stdout.split('\n')[0].trim();
-    // gh auth status returns a non-zero exit if not authenticated.
-    try {
-      await execFileAsync('gh', ['auth', 'status'], { encoding: 'utf8', timeout: 10_000 });
-      return { name: 'gh', installed: true, authenticated: true, version, problem: null };
-    } catch {
-      return {
-        name: 'gh',
-        installed: true,
-        authenticated: false,
-        version,
-        problem: 'unauthenticated',
-        hint: 'Run `gh auth login` in your terminal.',
-      };
-    }
-  } catch (err) {
-    const e = err as NodeJS.ErrnoException;
-    if (e.code === 'ENOENT') {
-      return {
-        name: 'gh',
-        installed: false,
-        problem: 'missing',
-        hint: 'Install the GitHub CLI: https://cli.github.com  →  then run `gh auth login`.',
-      };
-    }
+    const { stdout } = await execFileAsync('gh', ['--version'], probeOptions);
+    version = stdout.split('\n')[0].trim();
+  } catch (error) {
+    const missing = (error as NodeJS.ErrnoException).code === 'ENOENT';
     return {
-      name: 'gh',
-      installed: false,
-      problem: 'missing',
-      hint: `gh failed to run: ${e.message}`,
+      name: 'gh', installed: !missing, problem: missing ? 'missing' : 'check-failed',
+      hint: missing ? 'Install GitHub CLI, then sign in to open your first PR.' : 'Check that GitHub CLI runs in your terminal, then check again.',
+      command: missing ? 'gh auth login --hostname github.com' : 'gh --version',
+    };
+  }
+
+  try {
+    await execFileAsync('gh', ['auth', 'status', '--hostname', 'github.com'], probeOptions);
+    return { name: 'gh', installed: true, authenticated: true, version, problem: null };
+  } catch (error) {
+    const signedOut = (error as { code?: unknown }).code === 1;
+    return {
+      name: 'gh', installed: true, authenticated: signedOut ? false : undefined, version,
+      problem: signedOut ? 'unauthenticated' : 'check-failed',
+      hint: signedOut
+        ? 'Sign in to GitHub in your terminal, then check again.'
+        : 'Could not verify GitHub access. Check your connection and try again.',
+      command: signedOut ? 'gh auth login --hostname github.com' : 'gh auth status --hostname github.com',
     };
   }
 }

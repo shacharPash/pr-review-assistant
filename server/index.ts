@@ -104,13 +104,14 @@ async function main() {
   app.listen(PORT, listenHost, async () => {
     const url = `http://localhost:${PORT}`;
     console.log(`[pr-review-assistant] listening on ${url} (${listenHost})`);
-    // Surface missing-dep warnings in the terminal too — not just the UI
-    // banner. Helps people who launched the server but didn't open the
-    // browser yet (and didn't realize gh / claude were missing).
+    if (process.env.NO_OPEN !== '1') {
+      open(url).catch(() => console.log(`[pr-review-assistant] Open ${url} in your browser.`));
+    }
+    // Surface GitHub setup in the terminal for users who have not opened the app.
     try {
       const report = await checkHealth(true);
       for (const dep of report.dependencies) {
-        if (dep.problem) {
+        if (dep.name === 'gh' && dep.problem) {
           console.warn(
             `[pr-review-assistant] ⚠  ${dep.name} ${dep.problem}: ${dep.hint ?? ''}`,
           );
@@ -118,9 +119,6 @@ async function main() {
       }
     } catch {
       /* health probe is best-effort */
-    }
-    if (process.env.NO_OPEN !== '1') {
-      open(url).catch(() => {});
     }
   }).on('error', (error: NodeJS.ErrnoException) => {
     if (error.code === 'EADDRINUSE') {
